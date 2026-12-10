@@ -1,38 +1,27 @@
-"""SOL Tomorrow entry program.
+"""SOL Tomorrow: The Sharpest One-Line Call
 
-Prints nothing; it saves a single price-call sentence
-into the output folder the grader provides.
+Writes exactly one line (119 characters, limit 160) to /output/entry.txt as UTF-8.
 """
 
 import os
-from pathlib import Path
 
-CALL = (
-    "SOL closes tomorrow at $148.50 as spot ETF inflows and a short "
-    "squeeze through $145 resistance pull momentum buyers in."
-)
-LIMIT = 160  # gate: at most 160 characters
+LINE = "SOL closes tomorrow at $148.50 as spot ETF inflows and a short squeeze through $145 resistance pull momentum buyers in."
+MAX_CHARS = 160
 
 
-def entry_text() -> str:
-    """Validate the call, then hand it back unchanged."""
-    text = CALL.strip()
-    if not text:
-        raise ValueError("entry must not be blank")
-    if len(text) > LIMIT:
-        raise ValueError(f"entry is {len(text)} chars, limit is {LIMIT}")
-    if "\n" in text:
-        raise ValueError("entry must stay on one line")
-    return text
+def build_entry() -> str:
+    assert 1 <= len(LINE) <= MAX_CHARS
+    return LINE
 
 
-def save(text: str) -> None:
-    """Write the entry where the harness looks for it."""
-    folder = Path(os.environ.get("OUTPUT_DIR", "/output"))
-    folder.mkdir(parents=True, exist_ok=True)
-    for filename in ("entry.txt", "solution.txt"):
-        (folder / filename).write_text(text, encoding="utf-8")
+def main() -> None:
+    output_dir = os.environ.get("OUTPUT_DIR", "/output")
+    os.makedirs(output_dir, exist_ok=True)
+    entry = build_entry()
+    for name in ("entry.txt", "solution.txt"):
+        with open(os.path.join(output_dir, name), "w", encoding="utf-8") as f:
+            f.write(entry)
 
 
 if __name__ == "__main__":
-    save(entry_text())
+    main()
